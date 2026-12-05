@@ -10,6 +10,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
+/** Ample for 100 chat turns; anything larger is not a real conversation. */
+const MAX_BODY_CHARS = 512 * 1024;
+
 const BodySchema = z.object({
   messages: z
     .array(z.object({ role: z.string(), content: z.string() }).passthrough())
@@ -31,19 +34,32 @@ export async function POST(request: Request) {
   const limited = await rateLimited("chat", request);
   if (limited) return limited;
 
+  // Checked before parsing: validating a huge body (e.g. a giant messages array)
+  // costs memory and CPU before the schema's own limits can reject it.
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_CHARS) {
+    return Response.json({ error: "Request too large", code: "too_large" }, { status: 413 });
+  }
+
   let parsed;
   try {
-    parsed = BodySchema.safeParse(await request.json());
+    parsed = BodySchema.safeParse(JSON.parse(raw));
   } catch {
     return Response.json({ error: "Body must be JSON" }, { status: 400 });
   }
   if (!parsed.success) {
-    return Response.json({ error: "Invalid request", issues: parsed.error.issues }, { status: 400 });
+    return Response.json(
+      { error: "Invalid request", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
   const { messages, ...rest } = parsed.data;
   const chatMessages = messages
-    .filter((m): m is typeof m & { role: "user" | "assistant" } => m.role === "user" || m.role === "assistant")
+    .filter(
+      (m): m is typeof m & { role: "user" | "assistant" } =>
+        m.role === "user" || m.role === "assistant",
+    )
     .map((m) => ({ role: m.role, content: m.content }));
   if (!chatMessages.some((m) => m.role === "user")) {
     return Response.json({ error: "At least one user message is required" }, { status: 400 });
