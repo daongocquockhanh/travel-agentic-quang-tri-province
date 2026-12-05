@@ -46,7 +46,7 @@
     "gray-matter": "^4.0.3",
     "mapbox-gl": "^3.36.1",
     "next": "^15.5.29",
-    "next-intl": "^3.26.5",
+    "next-intl": "^4.16.3",
     "openai": "^4.104.0",
     "posthog-js": "^1.457.11",
     "react": "^19.3.1",
@@ -82,6 +82,7 @@
     "node": ">=20"
   },
   "overrides": {
-    "postcss": "^8.5.34"
+    "postcss": "^8.5.34",
+    "terser": "^5.51.3"
   }
 }

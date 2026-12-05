@@ -20,7 +20,10 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           // Only what the app uses: the mic for push-to-talk and location for the geofence.
-          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(self), payment=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(self), geolocation=(self), payment=()",
+          },
         ],
       },
       {

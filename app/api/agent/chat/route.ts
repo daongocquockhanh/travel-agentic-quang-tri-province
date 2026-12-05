@@ -48,12 +48,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "Body must be JSON" }, { status: 400 });
   }
   if (!parsed.success) {
-    return Response.json({ error: "Invalid request", issues: parsed.error.issues }, { status: 400 });
+    return Response.json(
+      { error: "Invalid request", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
   const { messages, ...rest } = parsed.data;
   const chatMessages = messages
-    .filter((m): m is typeof m & { role: "user" | "assistant" } => m.role === "user" || m.role === "assistant")
+    .filter(
+      (m): m is typeof m & { role: "user" | "assistant" } =>
+        m.role === "user" || m.role === "assistant",
+    )
     .map((m) => ({ role: m.role, content: m.content }));
   if (!chatMessages.some((m) => m.role === "user")) {
     return Response.json({ error: "At least one user message is required" }, { status: 400 });
