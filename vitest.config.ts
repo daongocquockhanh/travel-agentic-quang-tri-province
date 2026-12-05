@@ -3,7 +3,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   // Same JSX transform as Next, so components render without importing React.
-  esbuild: { jsx: "automatic" },
+  // (Vite 8 transforms with oxc; set explicitly since tsconfig keeps "jsx": "preserve" for Next.)
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./", import.meta.url)),

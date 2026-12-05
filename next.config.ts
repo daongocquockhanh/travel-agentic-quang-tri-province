@@ -8,12 +8,9 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "3mb" },
   },
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "*.supabase.co" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-    ],
-  },
+  // Photos are self-hosted static files served as plain <img>; nothing uses next/image,
+  // so keep the image optimizer (and its remote fetching) switched off.
+  images: { unoptimized: true },
   async headers() {
     return [
       {
